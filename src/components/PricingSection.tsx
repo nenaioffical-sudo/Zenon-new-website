@@ -193,7 +193,7 @@ export function PricingSection() {
             <p className="font-mono text-xs tabular-nums text-[#F2B432]">01. Join Discord</p>
             <p className="mt-1.5 text-sm font-semibold text-[#FFFFFF]">Enter the Zenon server</p>
             <p className="mt-1 text-xs leading-relaxed text-[#CBD4CD]">
-              Use discord.gg/JKBpKrTXcM to start now.
+              Use discord.gg/r8VSquyRe2 to start now.
             </p>
           </div>
           <div className="py-4 md:px-6 md:py-0">

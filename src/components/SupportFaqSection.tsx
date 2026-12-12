@@ -32,7 +32,7 @@ const FAQ_ITEMS: FaqItem[] = [
   {
     question: 'What if I need help setting it up or hit a weird question?',
     answer:
-      'Join our Discord server at discord.gg/JKBpKrTXcM. Our support team responds quickly to setup questions, license activation, and any Sparx edge cases.',
+      'Join our Discord server at discord.gg/r8VSquyRe2. Our support team responds quickly to setup questions, license activation, and any Sparx edge cases.',
   },
 ];
 
@@ -92,7 +92,7 @@ export function SupportPage({ onNavigate }: { onNavigate: (page: PageId) => void
               <div className="mt-5 rounded-xl border border-white/15 bg-black/30 p-4">
                 <p className="text-xs text-[#B8C2BA]">Invite URL</p>
                 <p className="mt-1 font-mono text-sm text-[#FFFFFF] break-all">
-                  https://discord.gg/JKBpKrTXcM
+                  https://discord.gg/r8VSquyRe2
                 </p>
               </div>
             </div>

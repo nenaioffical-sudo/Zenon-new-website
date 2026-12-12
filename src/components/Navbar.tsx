@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '../lib/auth';
 import { AuthModal } from './AuthModal';
 
-export const DISCORD_INVITE_URL = 'https://discord.gg/JKBpKrTXcM';
+export const DISCORD_INVITE_URL = 'https://discord.gg/r8VSquyRe2';
 
 export type PageId = 'home' | 'features' | 'pricing' | 'support' | 'faq' | 'reviews' | 'admin';
 
