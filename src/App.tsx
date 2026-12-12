@@ -11,6 +11,7 @@ import { Footer } from './components/Footer';
 import { DISCORD_INVITE_URL, Navbar, PageId } from './components/Navbar';
 import { PricingSection } from './components/PricingSection';
 import { FaqPage, SupportPage } from './components/SupportFaqSection';
+import { ReviewsSection } from './components/ReviewsSection';
 
 const PAGE_BACKGROUNDS: Record<PageId, string> = {
   home: homeMountainBackdrop,
@@ -18,9 +19,10 @@ const PAGE_BACKGROUNDS: Record<PageId, string> = {
   pricing: pricingLakeBackdrop,
   support: supportWaterfallBackdrop,
   faq: faqNightPeaksBackdrop,
+  reviews: supportWaterfallBackdrop,
 };
 
-const VALID_PAGES: PageId[] = ['home', 'features', 'pricing', 'support', 'faq'];
+const VALID_PAGES: PageId[] = ['home', 'features', 'pricing', 'support', 'faq', 'reviews'];
 
 const PAGE_META: Record<PageId, { title: string; description: string }> = {
   home: {
@@ -47,6 +49,11 @@ const PAGE_META: Record<PageId, { title: string; description: string }> = {
     title: 'FAQ — Zenon Sparx Autocompleter',
     description:
       'Answers about the 1-day free trial, £6 one-time payment, bookwork checks, and Discord support.',
+  },
+  reviews: {
+    title: 'Reviews — Rate Zenon | Zenon Sparx Autocompleter',
+    description:
+      'Read verified user reviews of Zenon and leave your own star rating and feedback. All reviews are spam-filtered and moderated.',
   },
 };
 
@@ -322,6 +329,18 @@ export function App() {
               transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
             >
               <FaqPage />
+            </motion.div>
+          )}
+
+          {activePage === 'reviews' && (
+            <motion.div
+              key="reviews"
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <ReviewsSection />
             </motion.div>
           )}
         </AnimatePresence>

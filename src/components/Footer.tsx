@@ -64,6 +64,13 @@ export function Footer({ onNavigate }: FooterProps) {
           >
             FAQ
           </button>
+          <button
+            type="button"
+            onClick={() => onNavigate('reviews')}
+            className="py-1 hover:text-[#FFFFFF] transition-colors"
+          >
+            Reviews
+          </button>
           <a
             href={DISCORD_INVITE_URL}
             target="_blank"

@@ -4,7 +4,7 @@ import { useState } from 'react';
 
 export const DISCORD_INVITE_URL = 'https://discord.gg/JKBpKrTXcM';
 
-export type PageId = 'home' | 'features' | 'pricing' | 'support' | 'faq';
+export type PageId = 'home' | 'features' | 'pricing' | 'support' | 'faq' | 'reviews';
 
 interface NavbarProps {
   activePage: PageId;
@@ -17,6 +17,7 @@ const NAV_ITEMS: { id: PageId; label: string }[] = [
   { id: 'pricing', label: 'Pricing' },
   { id: 'support', label: 'Support' },
   { id: 'faq', label: 'FAQ' },
+  { id: 'reviews', label: 'Reviews' },
 ];
 
 export function Navbar({ activePage, onNavigate }: NavbarProps) {
