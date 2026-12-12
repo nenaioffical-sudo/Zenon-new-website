@@ -1,17 +1,15 @@
 {
-   "scripts": {
+  "name": "react-example",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
     "dev": "vite",
     "build": "vite build && find dist -name '_redirects' -delete",
     "typecheck": "tsc --noEmit",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "eslint ."
-  },
-
-    "typecheck": "tsc --noEmit",
-    "preview": "vite preview",
-    "clean": "rm -rf dist server.js",
-    "lint": "tsc --noEmit"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",
@@ -37,4 +35,6 @@
     "tsx": "^4.21.0",
     "typescript": "^7.0.2"
   }
+}
+
 
