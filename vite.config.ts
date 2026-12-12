@@ -13,7 +13,8 @@ export default defineConfig(() => {
         name: 'inject-og-origin',
         transformIndexHtml(html: string): string {
           const raw = (process.env.APP_URL || '').replace(/\/+$/, '');
-          const origin = raw.includes('ais-dev-') ? '' : raw;
+          const origin =
+            raw && !raw.includes('ais-dev-') ? raw : 'https://zenon-lol.uk-dev.workers.dev';
           return html.replace(/__SITE_ORIGIN__/g, origin);
         },
       },

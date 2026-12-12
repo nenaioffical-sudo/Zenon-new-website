@@ -2,7 +2,7 @@ import { ArrowUpRight, Menu, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useState } from 'react';
 
-export const DISCORD_INVITE_URL = 'https://discord.gg/pmruy8kXeu';
+export const DISCORD_INVITE_URL = 'https://discord.gg/JKBpKrTXcM';
 
 export type PageId = 'home' | 'features' | 'pricing' | 'support' | 'faq';
 
