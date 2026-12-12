@@ -9,7 +9,7 @@
           "items": [
             {
               "media": {
-                "url": "https://YOUR_DOMAIN/zenon-embed-banner.jpg"
+                "url": "https://zenon-lol.uk-dev.workers.dev/zenon-embed-banner.jpg"
               },
               "description": "Zenon mountain backdrop"
             }
@@ -26,7 +26,7 @@
           "accessory": {
             "type": 11,
             "media": {
-              "url": "https://YOUR_DOMAIN/assets/aistudio/Untitled_design__1__951a8bf5.png"
+              "url": "https://zenon-lol.uk-dev.workers.dev/assets/aistudio/Untitled_design__1__951a8bf5.png"
             }
           }
         },
@@ -52,7 +52,7 @@
               "type": 2,
               "style": 5,
               "label": "See pricing",
-              "url": "https://YOUR_DOMAIN/#pricing"
+              "url": "https://zenon-lol.uk-dev.workers.dev/#pricing"
             },
             {
               "type": 2,
