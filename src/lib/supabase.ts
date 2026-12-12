@@ -15,6 +15,8 @@ export interface Review {
   rating: number;
   feedback: string;
   photo_path: string | null;
+  reply: string | null;
+  replied_at: string | null;
   created_at: string;
   is_approved?: boolean;
   user_id?: string | null;

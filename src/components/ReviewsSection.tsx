@@ -3,6 +3,7 @@ import {
   CheckCircle2,
   ImagePlus,
   Loader2,
+  Reply,
   Send,
   ShieldCheck,
   Star,
@@ -14,6 +15,14 @@ import { useAuth } from '../lib/auth';
 import { AuthModal } from './AuthModal';
 
 type FormStatus = 'idle' | 'submitting' | 'error' | 'rated';
+type SortOption = 'newest' | 'oldest' | 'highest' | 'lowest';
+
+const SORT_OPTIONS: { id: SortOption; label: string }[] = [
+  { id: 'newest', label: 'Newest' },
+  { id: 'oldest', label: 'Oldest' },
+  { id: 'highest', label: 'Highest rated' },
+  { id: 'lowest', label: 'Lowest rated' },
+];
 
 const STAR_INPUTS = [1, 2, 3, 4, 5] as const;
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
@@ -134,13 +143,15 @@ export function ReviewsSection() {
   const [status, setStatus] = useState<FormStatus>('idle');
   const [errorMessage, setErrorMessage] = useState('');
   const [authOpen, setAuthOpen] = useState(false);
+  const [ratingFilter, setRatingFilter] = useState<number | null>(null);
+  const [sortBy, setSortBy] = useState<SortOption>('newest');
 
   useEffect(() => {
     let cancelled = false;
     const load = async () => {
       const { data, error: err } = await supabase
         .from('reviews')
-        .select('id, name, rating, feedback, photo_path, created_at')
+        .select('id, name, rating, feedback, photo_path, reply, replied_at, created_at')
         .order('created_at', { ascending: false })
         .limit(50);
       if (cancelled) return;
@@ -156,6 +167,25 @@ export function ReviewsSection() {
       cancelled = true;
     };
   }, []);
+
+  const shownReviews = useMemo(() => {
+    let list = ratingFilter === null ? reviews : reviews.filter((r) => r.rating === ratingFilter);
+    list = [...list];
+    switch (sortBy) {
+      case 'oldest':
+        list.sort((a, b) => a.created_at.localeCompare(b.created_at));
+        break;
+      case 'highest':
+        list.sort((a, b) => b.rating - a.rating || b.created_at.localeCompare(a.created_at));
+        break;
+      case 'lowest':
+        list.sort((a, b) => a.rating - b.rating || b.created_at.localeCompare(a.created_at));
+        break;
+      default:
+        list.sort((a, b) => b.created_at.localeCompare(a.created_at));
+    }
+    return list;
+  }, [reviews, ratingFilter, sortBy]);
 
   // Pre-fill the name from the signed-in user's email prefix, once known.
   useEffect(() => {
@@ -482,37 +512,54 @@ export function ReviewsSection() {
                   No reviews yet — be the first to share your experience!
                 </p>
               ) : (
-                <ul className="flex flex-col divide-y divide-white/10">
-                  {reviews.map((review, index) => (
-                    <motion.li
-                      key={review.id}
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{
-                        duration: 0.3,
-                        delay: Math.min(index * 0.04, 0.4),
-                        ease: [0.22, 1, 0.36, 1],
-                      }}
-                      className="py-4 first:pt-0 last:pb-0"
-                    >
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-sm font-semibold text-[#FFFFFF]">{review.name}</span>
-                        <span className="text-xs text-[#8E9B92]">
-                          {formatDate(review.created_at)}
-                        </span>
-                      </div>
-                      <div className="mt-1.5">
-                        <StarRow value={review.rating} size="h-4 w-4" />
-                      </div>
-                      <p className="mt-2 text-sm leading-relaxed text-[#D5DDD7]">
-                        {review.feedback}
-                      </p>
-                      {review.photo_path && (
-                        <ReviewPhoto path={review.photo_path} authorName={review.name} />
-                      )}
-                    </motion.li>
-                  ))}
-                </ul>
+                <>
+                  <FilterBar
+                    ratingFilter={ratingFilter}
+                    onFilterChange={setRatingFilter}
+                    sortBy={sortBy}
+                    onSortChange={setSortBy}
+                    reviews={reviews}
+                    shownCount={shownReviews.length}
+                  />
+                  {shownReviews.length === 0 ? (
+                    <p className="mt-4 text-sm text-[#D5DDD7]">
+                      No reviews match this star filter yet.
+                    </p>
+                  ) : (
+                    <ul className="flex flex-col divide-y divide-white/10">
+                      {shownReviews.map((review, index) => (
+                        <motion.li
+                          key={review.id}
+                          initial={{ opacity: 0, y: 10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{
+                            duration: 0.3,
+                            delay: Math.min(index * 0.04, 0.4),
+                            ease: [0.22, 1, 0.36, 1],
+                          }}
+                          className="py-4 first:pt-0 last:pb-0"
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="text-sm font-semibold text-[#FFFFFF]">{review.name}</span>
+                            <span className="text-xs text-[#8E9B92]">
+                              {formatDate(review.created_at)}
+                            </span>
+                          </div>
+                          <div className="mt-1.5">
+                            <StarRow value={review.rating} size="h-4 w-4" />
+                          </div>
+                          <p className="mt-2 text-sm leading-relaxed text-[#D5DDD7]">
+                            {review.feedback}
+                          </p>
+                          {review.photo_path && (
+                            <ReviewPhoto path={review.photo_path} authorName={review.name} />
+                          )}
+                          {review.reply && <ReplyBubble reply={review.reply} />}
+                        </motion.li>
+                      ))}
+                    </ul>
+                  )}
+                </>
               )}
             </div>
           </motion.div>
@@ -521,6 +568,96 @@ export function ReviewsSection() {
 
       <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} />
     </section>
+  );
+}
+
+function ReplyBubble({ reply }: { reply: string }) {
+  return (
+    <div className="mt-3 rounded-lg border-l-2 border-[#F2B432] bg-white/5 px-4 py-3">
+      <p className="flex items-center gap-1.5 text-xs font-semibold text-[#F2B432]">
+        <Reply className="h-3.5 w-3.5" aria-hidden="true" />
+        Response from Zenon
+      </p>
+      <p className="mt-1.5 text-sm leading-relaxed text-[#EFF4F0]">{reply}</p>
+    </div>
+  );
+}
+
+function FilterBar({
+  ratingFilter,
+  onFilterChange,
+  sortBy,
+  onSortChange,
+  reviews,
+  shownCount,
+}: {
+  ratingFilter: number | null;
+  onFilterChange: (value: number | null) => void;
+  sortBy: SortOption;
+  onSortChange: (value: SortOption) => void;
+  reviews: Review[];
+  shownCount: number;
+}) {
+  return (
+    <div className="flex flex-col gap-3 pb-4">
+      <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by star rating">
+        <button
+          type="button"
+          onClick={() => onFilterChange(null)}
+          aria-pressed={ratingFilter === null}
+          className={`min-h-[32px] rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+            ratingFilter === null
+              ? 'bg-[#F2B432] text-[#090A0D]'
+              : 'border border-white/20 text-[#D5DDD7] hover:bg-white/10'
+          }`}
+        >
+          All ({reviews.length})
+        </button>
+        {STAR_INPUTS.slice().reverse().map((star) => {
+          const count = reviews.filter((r) => r.rating === star).length;
+          return (
+            <button
+              key={star}
+              type="button"
+              onClick={() => onFilterChange(ratingFilter === star ? null : star)}
+              aria-pressed={ratingFilter === star}
+              className={`inline-flex min-h-[32px] items-center gap-1 rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+                ratingFilter === star
+                  ? 'bg-[#F2B432] text-[#090A0D]'
+                  : 'border border-white/20 text-[#D5DDD7] hover:bg-white/10'
+              }`}
+            >
+              <Star
+                className={`h-3 w-3 ${
+                  ratingFilter === star ? 'fill-[#090A0D] text-[#090A0D]' : 'fill-[#F2B432] text-[#F2B432]'
+                }`}
+                aria-hidden="true"
+              />
+              {star} ({count})
+            </button>
+          );
+        })}
+      </div>
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-xs text-[#8E9B92] tabular-nums">
+          Showing {shownCount} of {reviews.length}
+        </p>
+        <label className="flex items-center gap-2 text-xs text-[#8E9B92]">
+          Sort by
+          <select
+            value={sortBy}
+            onChange={(e) => onSortChange(e.target.value as SortOption)}
+            className="min-h-[36px] rounded-lg border border-white/20 bg-[#090D0A]/80 px-2.5 py-1.5 text-xs font-medium text-[#FFFFFF] focus:border-[#F2B432] focus:outline-none transition-colors"
+          >
+            {SORT_OPTIONS.map((opt) => (
+              <option key={opt.id} value={opt.id} className="bg-[#0D130F] text-[#FFFFFF]">
+                {opt.label}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+    </div>
   );
 }
 

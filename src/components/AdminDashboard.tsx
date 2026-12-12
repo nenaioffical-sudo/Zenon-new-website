@@ -1,4 +1,4 @@
-import { CheckCircle2, Loader2, ShieldAlert, Star, Trash2, Undo2, XCircle } from 'lucide-react';
+import { CheckCircle2, Loader2, MessageSquareReply, ShieldAlert, Star, Trash2, Undo2, XCircle } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useCallback, useEffect, useState } from 'react';
 import { supabase, type Review } from '../lib/supabase';
@@ -7,6 +7,111 @@ import { useAuth } from '../lib/auth';
 interface PendingReview extends Review {
   photo_url: string | null;
   is_approved: boolean;
+  reply: string | null;
+  replied_at: string | null;
+}
+
+function ReplyComposer({
+  reviewId,
+  existingReply,
+  onSaved,
+}: {
+  reviewId: string;
+  existingReply: string | null;
+  onSaved: () => Promise<void> | void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [text, setText] = useState(existingReply ?? '');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  const save = async (clear: boolean) => {
+    const value = text.trim();
+    if (!clear && (value.length < 2 || value.length > 1000)) {
+      setError('A reply must be between 2 and 1000 characters.');
+      return;
+    }
+    setBusy(true);
+    setError('');
+    const { error: err } = await supabase.rpc('reply_to_review', {
+      p_review_id: reviewId,
+      p_reply: clear ? null : value,
+    });
+    if (err) {
+      setError('Could not save the reply. Please try again.');
+      setBusy(false);
+      return;
+    }
+    setBusy(false);
+    setOpen(false);
+    await onSaved();
+  };
+
+  if (!open) {
+    return (
+      <button
+        type="button"
+        onClick={() => {
+          setText(existingReply ?? '');
+          setOpen(true);
+        }}
+        className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-white/25 px-3.5 py-2 text-xs font-medium text-[#FFFFFF] hover:bg-white/10 transition-colors"
+      >
+        <MessageSquareReply className="h-3.5 w-3.5" aria-hidden="true" />
+        {existingReply ? 'Edit reply' : 'Reply'}
+      </button>
+    );
+  }
+
+  return (
+    <div className="mt-3 rounded-lg border border-white/15 bg-[#0D130F]/80 p-3">
+      <label htmlFor={`reply-${reviewId}`} className="block text-xs font-medium text-[#F4F5F7]">
+        {existingReply ? 'Edit your reply' : 'Write a public reply'}
+      </label>
+      <textarea
+        id={`reply-${reviewId}`}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        maxLength={1000}
+        rows={3}
+        placeholder="Thank the reviewer, answer a question, or explain a fix…"
+        className="mt-2 w-full resize-y rounded-lg border border-white/20 bg-[#090D0A]/80 px-3 py-2 text-sm leading-relaxed text-[#FFFFFF] placeholder-[#8E9B92] focus:border-[#F2B432] focus:outline-none transition-colors"
+      />
+      {error && (
+        <p role="alert" className="mt-2 text-xs text-[#FFB3B3]">
+          {error}
+        </p>
+      )}
+      <div className="mt-2 flex flex-wrap gap-2">
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => save(false)}
+          className="inline-flex items-center gap-1.5 rounded-lg bg-[#F2B432] px-3.5 py-2 text-xs font-semibold text-[#090A0D] hover:bg-[#F7C65E] transition-colors disabled:opacity-60"
+        >
+          {busy && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />}
+          Save reply
+        </button>
+        {existingReply && (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => save(true)}
+            className="rounded-lg border border-white/25 px-3.5 py-2 text-xs font-medium text-[#FFB3B3] hover:bg-red-500/15 transition-colors disabled:opacity-60"
+          >
+            Remove reply
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={() => setOpen(false)}
+          className="rounded-lg px-3.5 py-2 text-xs font-medium text-[#8E9B92] hover:text-white transition-colors"
+        >
+          Cancel
+        </button>
+      </div>
+    </div>
+  );
 }
 
 function Stars({ value }: { value: number }) {
@@ -34,7 +139,7 @@ export function AdminDashboard() {
     setError('');
     const { data, error: err } = await supabase
       .from('reviews')
-      .select('id, name, rating, feedback, photo_path, user_id, is_approved, created_at')
+      .select('id, name, rating, feedback, photo_path, reply, replied_at, user_id, is_approved, created_at')
       .order('created_at', { ascending: false })
       .limit(200);
     if (err) {
@@ -45,7 +150,7 @@ export function AdminDashboard() {
     const rows = (data ?? []) as unknown as PendingReview[];
     const withUrls = await Promise.all(
       rows.map(async (r) => {
-        if (!r.photo_path) return { ...r, photo_url: null };
+        if (!r.photo_path) return { ...r, photo_url: null, reply: r.reply ?? null, replied_at: r.replied_at ?? null };
         const { data: urlData } = await supabase.storage
           .from('review-photos')
           .createSignedUrl(r.photo_path, 3600);
@@ -131,6 +236,14 @@ export function AdminDashboard() {
           className="mt-3 max-h-40 rounded-lg border border-white/15 object-cover"
         />
       )}
+      {r.reply && (
+        <div className="mt-3 rounded-lg border-l-2 border-[#F2B432] bg-white/5 px-4 py-3">
+          <p className="text-xs font-semibold text-[#F2B432]">Your reply</p>
+          <p className="mt-1 text-sm leading-relaxed text-[#EFF4F0]">{r.reply}</p>
+        </div>
+      )}
+      <ReplyComposer reviewId={r.id} existingReply={r.reply} onSaved={load} />
+
       <div className="mt-3 flex flex-wrap gap-2">
         {isPending ? (
           <button
