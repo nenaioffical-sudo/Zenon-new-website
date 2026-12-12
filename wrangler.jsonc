@@ -1,6 +1,6 @@
 {
-  "name": "zenon",
-  "compatibility_date": "2026-01-01",
+  "name": "zenon-lol",
+  "compatibility_date": "2026-12-08",
   "assets": {
     "directory": "./dist",
     "not_found_handling": "single-page-application"
