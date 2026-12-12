@@ -34,10 +34,6 @@ export default defineConfig(() => {
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
           }
-          const distRedirects = path.resolve(distDir, '_redirects');
-          if (fs.existsSync(distRedirects)) {
-            fs.rmSync(distRedirects, {force: true});
-          }
         },
       },
     ],

@@ -1,0 +1,2 @@
+[functions.discord-member-count]
+verify_jwt = false

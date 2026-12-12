@@ -13,6 +13,7 @@ import { DISCORD_INVITE_URL, Navbar, PageId } from './components/Navbar';
 import { PricingSection } from './components/PricingSection';
 import { FaqPage, SupportPage } from './components/SupportFaqSection';
 import { ReviewsSection } from './components/ReviewsSection';
+import { DiscordMemberCount } from './components/DiscordMemberCount';
 import { AuthProvider } from './lib/auth';
 
 const PAGE_BACKGROUNDS: Record<PageId, string> = {
@@ -248,7 +249,7 @@ export function App() {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.45, delay: 0.34, ease: [0.22, 1, 0.36, 1] }}
-                    className="mt-9 grid grid-cols-1 divide-y divide-white/12 rounded-2xl border border-white/15 bg-[#0D130F]/72 p-6 backdrop-blur-md sm:mt-11 sm:grid-cols-3 sm:divide-x sm:divide-y-0 sm:p-6"
+                    className="mt-9 grid grid-cols-1 divide-y divide-white/12 rounded-2xl border border-white/15 bg-[#0D130F]/72 p-6 backdrop-blur-md sm:mt-11 sm:grid-cols-2 sm:divide-x sm:divide-y-0 sm:p-6 lg:grid-cols-4"
                   >
                     <button
                       type="button"
@@ -286,6 +287,7 @@ export function App() {
                         Pay once after trial ends, keep forever →
                       </p>
                     </button>
+                    <DiscordMemberCount />
                   </motion.div>
                 </div>
               </section>
