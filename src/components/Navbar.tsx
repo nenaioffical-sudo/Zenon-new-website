@@ -28,17 +28,17 @@ export function Navbar({ activePage, onNavigate }: NavbarProps) {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/15 bg-[#0B100C]/60 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-8 px-6">
+    <header className="sticky top-0 z-40 border-b border-white/15 bg-[#0B100C]/65 backdrop-blur-md">
+      <div className="mx-auto flex h-14 max-w-[1200px] items-center justify-between gap-4 px-4 sm:h-16 sm:gap-8 sm:px-6">
         <button
           type="button"
           onClick={() => handleSelect('home')}
-          className="inline-flex items-center gap-2.5 font-display text-xl font-bold tracking-tight text-[#FFFFFF] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F2B432]"
+          className="inline-flex items-center gap-2.5 font-display text-lg font-bold tracking-tight text-[#FFFFFF] whitespace-nowrap shrink-0 sm:text-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F2B432]"
         >
           <img
             src="/assets/aistudio/Untitled_design__1__951a8bf5.png"
             alt="Zenon logo"
-            className="h-8 w-8 rounded-lg object-cover border border-white/20"
+            className="h-7 w-7 rounded-lg object-cover border border-white/20 sm:h-8 sm:w-8"
           />
           <span>Zenon</span>
         </button>
@@ -72,14 +72,14 @@ export function Navbar({ activePage, onNavigate }: NavbarProps) {
           })}
         </nav>
 
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex items-center gap-2.5 shrink-0 sm:gap-3">
           <motion.a
             whileHover={{ y: -1 }}
             whileTap={{ scale: 0.97 }}
             href={DISCORD_INVITE_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#F2B432] px-4 py-2 text-xs font-semibold text-[#090A0D] hover:bg-[#F7C65E] transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F2B432]"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#F2B432] px-3.5 py-2 text-xs font-semibold text-[#090A0D] hover:bg-[#F7C65E] transition-colors duration-150 whitespace-nowrap shrink-0 sm:px-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F2B432]"
           >
             <span>Join Discord</span>
             <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -90,7 +90,7 @@ export function Navbar({ activePage, onNavigate }: NavbarProps) {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/20 text-[#F4F5F7] hover:bg-white/10 md:hidden"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/20 text-[#F4F5F7] hover:bg-white/10 md:hidden"
           >
             {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
@@ -100,9 +100,9 @@ export function Navbar({ activePage, onNavigate }: NavbarProps) {
       {mobileOpen && (
         <nav
           aria-label="Mobile navigation"
-          className="border-t border-white/12 bg-[#0B100C]/90 px-6 py-4 backdrop-blur-md md:hidden"
+          className="border-t border-white/12 bg-[#0B100C]/92 px-4 py-3 backdrop-blur-md md:hidden"
         >
-          <div className="flex flex-col gap-2 text-sm font-medium">
+          <div className="grid grid-cols-2 gap-1.5 text-sm font-medium">
             {NAV_ITEMS.map((item) => {
               const isActive = activePage === item.id;
               return (
@@ -110,8 +110,10 @@ export function Navbar({ activePage, onNavigate }: NavbarProps) {
                   key={item.id}
                   type="button"
                   onClick={() => handleSelect(item.id)}
-                  className={`py-2 text-left transition-colors ${
-                    isActive ? 'text-[#F2B432] font-semibold' : 'text-[#D6DFD8] hover:text-white'
+                  className={`rounded-lg px-3 py-2 text-left transition-colors ${
+                    isActive
+                      ? 'bg-white/10 text-[#F2B432] font-semibold'
+                      : 'text-[#D6DFD8] hover:bg-white/5 hover:text-white'
                   }`}
                 >
                   {item.label}

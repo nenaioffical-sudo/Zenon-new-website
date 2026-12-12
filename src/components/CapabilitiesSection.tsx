@@ -27,51 +27,51 @@ const FEATURES = [
 
 export function CapabilitiesSection({ onNavigate }: CapabilitiesSectionProps) {
   return (
-    <section className="py-16 md:py-24">
-      <div className="mx-auto max-w-[1200px] px-6">
+    <section className="py-8 sm:py-10 md:py-12">
+      <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
         <motion.div
-          initial={{ opacity: 0, y: 14 }}
+          initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
           className="max-w-2xl"
         >
           <p className="text-xs font-medium text-[#E5ECE7] drop-shadow-sm">
             Zenon Features · Built for Sparx
           </p>
-          <h1 className="mt-4 text-balance text-4xl font-bold tracking-tight text-[#FFFFFF] drop-shadow-sm sm:text-5xl">
+          <h1 className="mt-3 text-balance text-3xl font-bold tracking-tight text-[#FFFFFF] drop-shadow-sm sm:mt-4 sm:text-5xl">
             Straightforward, accurate, and supported.
           </h1>
-          <p className="mt-4 text-base leading-relaxed text-[#E9F0EA] drop-shadow-sm">
+          <p className="mt-3 text-sm leading-relaxed text-[#E9F0EA] drop-shadow-sm sm:mt-4 sm:text-base">
             No bloated setup or monthly subscriptions. Use Zenon for a whole day for free, see the
             results yourself, and pay £6 once if you want to keep it.
           </p>
         </motion.div>
 
-        <div className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-2">
+        <div className="mt-7 grid grid-cols-1 gap-4 sm:mt-9 sm:gap-5 md:grid-cols-2">
           {FEATURES.map((feature, index) => (
             <motion.div
               key={feature.title}
-              initial={{ opacity: 0, y: 16 }}
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{
-                duration: 0.35,
-                delay: 0.06 * index,
+                duration: 0.3,
+                delay: 0.05 * index,
                 ease: [0.16, 1, 0.3, 1],
               }}
               whileHover={{ y: -3 }}
-              className="rounded-2xl border border-white/15 bg-[#0D130F]/72 p-7 backdrop-blur-md transition-colors hover:border-white/25"
+              className="rounded-2xl border border-white/15 bg-[#0D130F]/72 p-5 backdrop-blur-md transition-colors hover:border-white/25 sm:p-7"
             >
-              <h2 className="text-xl font-semibold text-[#FFFFFF]">{feature.title}</h2>
-              <p className="mt-3 text-sm leading-relaxed text-[#D1DBD3]">{feature.body}</p>
+              <h2 className="text-lg font-semibold text-[#FFFFFF] sm:text-xl">{feature.title}</h2>
+              <p className="mt-2.5 text-sm leading-relaxed text-[#D1DBD3]">{feature.body}</p>
             </motion.div>
           ))}
         </div>
 
         <motion.div
-          initial={{ opacity: 0, y: 12 }}
+          initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.35, delay: 0.28, ease: [0.16, 1, 0.3, 1] }}
-          className="mt-10 flex flex-wrap items-center gap-4"
+          transition={{ duration: 0.3, delay: 0.22, ease: [0.16, 1, 0.3, 1] }}
+          className="mt-7 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4"
         >
           <motion.a
             whileHover={{ y: -1 }}
@@ -79,7 +79,7 @@ export function CapabilitiesSection({ onNavigate }: CapabilitiesSectionProps) {
             href={DISCORD_INVITE_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-lg bg-[#F2B432] px-5 py-3 text-sm font-semibold text-[#090A0D] hover:bg-[#F7C65E] transition-colors duration-150 whitespace-nowrap shrink-0"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#F2B432] px-5 py-3 text-sm font-semibold text-[#090A0D] hover:bg-[#F7C65E] transition-colors duration-150 whitespace-nowrap shrink-0 sm:w-auto"
           >
             <span>Start 1-Day Free Trial</span>
             <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -90,7 +90,7 @@ export function CapabilitiesSection({ onNavigate }: CapabilitiesSectionProps) {
             whileTap={{ scale: 0.98 }}
             type="button"
             onClick={() => onNavigate('pricing')}
-            className="inline-flex items-center gap-2 rounded-lg border border-white/25 bg-[#0D130F]/70 px-5 py-3 text-sm font-medium text-[#FFFFFF] backdrop-blur-md hover:border-white/40 hover:bg-[#0D130F]/85 transition-colors duration-150 whitespace-nowrap shrink-0"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-white/25 bg-[#0D130F]/70 px-5 py-3 text-sm font-medium text-[#FFFFFF] backdrop-blur-md hover:border-white/40 hover:bg-[#0D130F]/85 transition-colors duration-150 whitespace-nowrap shrink-0 sm:w-auto"
           >
             <span>View £6 Pricing</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />

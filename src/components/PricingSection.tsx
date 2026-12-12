@@ -17,53 +17,53 @@ export function PricingSection() {
   };
 
   return (
-    <section className="py-16 md:py-24">
-      <div className="mx-auto max-w-[1200px] px-6">
+    <section className="py-8 sm:py-10 md:py-12">
+      <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
         <motion.div
-          initial={{ opacity: 0, y: 14 }}
+          initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
           className="max-w-2xl"
         >
           <p className="text-xs font-medium text-[#E5ECE7] drop-shadow-sm">
             Simple Pricing · 24-Hour Free Trial · £6 One-Time
           </p>
-          <h1 className="mt-4 text-balance text-4xl font-bold tracking-tight text-[#FFFFFF] drop-shadow-sm sm:text-5xl">
+          <h1 className="mt-3 text-balance text-3xl font-bold tracking-tight text-[#FFFFFF] drop-shadow-sm sm:mt-4 sm:text-5xl">
             Try it free for 1 day. Keep it forever for £6.
           </h1>
-          <p className="mt-4 text-base leading-relaxed text-[#E9F0EA] drop-shadow-sm">
+          <p className="mt-3 text-sm leading-relaxed text-[#E9F0EA] drop-shadow-sm sm:mt-4 sm:text-base">
             Test Zenon on real Sparx homework for 24 hours first. Once your 1-day free trial ends,
             a single £6 payment unlocks permanent access with zero monthly fees.
           </p>
         </motion.div>
 
-        <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-stretch">
+        <div className="mt-7 grid grid-cols-1 gap-5 sm:mt-9 sm:gap-6 lg:grid-cols-2 lg:items-stretch">
           {/* Card 1: 1-Day Free Trial */}
           <motion.div
-            initial={{ opacity: 0, y: 18 }}
+            initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.35, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.3, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
             whileHover={{ y: -3 }}
-            className="flex flex-col justify-between rounded-2xl border border-white/15 bg-[#0D130F]/75 p-8 backdrop-blur-md transition-colors hover:border-white/25"
+            className="flex flex-col justify-between rounded-2xl border border-white/15 bg-[#0D130F]/75 p-6 backdrop-blur-md transition-colors hover:border-white/25 sm:p-8"
           >
             <div>
               <div className="flex items-baseline justify-between gap-4">
-                <h2 className="text-2xl font-bold text-[#FFFFFF]">1-Day Free Trial</h2>
+                <h2 className="text-xl font-bold text-[#FFFFFF] sm:text-2xl">1-Day Free Trial</h2>
                 <span className="text-xs font-medium text-[#CBD4CD]">24 Hours</span>
               </div>
 
-              <div className="mt-5 flex items-baseline gap-2">
-                <span className="font-display text-5xl font-bold tracking-tight tabular-nums text-[#FFFFFF]">
+              <div className="mt-4 flex items-baseline gap-2 sm:mt-5">
+                <span className="font-display text-4xl font-bold tracking-tight tabular-nums text-[#FFFFFF] sm:text-5xl">
                   £0
                 </span>
                 <span className="text-sm text-[#CBD4CD]">for 24 hours</span>
               </div>
 
-              <p className="mt-4 text-sm leading-relaxed text-[#D1DBD3]">
+              <p className="mt-3 text-sm leading-relaxed text-[#D1DBD3] sm:mt-4">
                 Full access to Zenon for one full day.You can start using it instanly.
               </p>
 
-              <ul className="mt-7 space-y-3 border-t border-white/12 pt-6 text-sm text-[#E5EBE6]">
+              <ul className="mt-5 space-y-2.5 border-t border-white/12 pt-5 text-sm text-[#E5EBE6] sm:mt-6 sm:space-y-3 sm:pt-6">
                 <li className="flex items-start gap-3">
                   <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#CBD4CD]" aria-hidden="true" />
                   <span>Full autocompleter access for 24 hours</span>
@@ -83,7 +83,7 @@ export function PricingSection() {
               </ul>
             </div>
 
-            <div className="mt-8">
+            <div className="mt-6 sm:mt-8">
               <motion.a
                 whileHover={{ y: -1 }}
                 whileTap={{ scale: 0.98 }}
@@ -100,31 +100,31 @@ export function PricingSection() {
 
           {/* Card 2: £6 One-Time Lifetime */}
           <motion.div
-            initial={{ opacity: 0, y: 18 }}
+            initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.35, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.3, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
             whileHover={{ y: -3 }}
-            className="flex flex-col justify-between rounded-2xl border border-[#F2B432]/60 bg-[#0E1410]/82 p-8 backdrop-blur-md transition-colors hover:border-[#F2B432]"
+            className="flex flex-col justify-between rounded-2xl border border-[#F2B432]/60 bg-[#0E1410]/82 p-6 backdrop-blur-md transition-colors hover:border-[#F2B432] sm:p-8"
           >
             <div>
               <div className="flex items-baseline justify-between gap-4">
-                <h2 className="text-2xl font-bold text-[#FFFFFF]">Lifetime Access</h2>
+                <h2 className="text-xl font-bold text-[#FFFFFF] sm:text-2xl">Lifetime Access</h2>
                 <span className="text-xs font-semibold text-[#F2B432]">One-Time Payment</span>
               </div>
 
-              <div className="mt-5 flex items-baseline gap-2">
-                <span className="font-display text-5xl font-bold tracking-tight tabular-nums text-[#FFFFFF]">
+              <div className="mt-4 flex items-baseline gap-2 sm:mt-5">
+                <span className="font-display text-4xl font-bold tracking-tight tabular-nums text-[#FFFFFF] sm:text-5xl">
                   £6
                 </span>
                 <span className="text-sm text-[#CBD4CD]">paid once · no subscription</span>
               </div>
 
-              <p className="mt-4 text-sm leading-relaxed text-[#DCE3DD]">
+              <p className="mt-3 text-sm leading-relaxed text-[#DCE3DD] sm:mt-4">
                 After your 1-day free trial finishes, pay £6 once to unlock Zenon permanently for
                 every Compulsory, XP Boost, and Target homework.
               </p>
 
-              <ul className="mt-7 space-y-3 border-t border-white/12 pt-6 text-sm text-[#F4F5F7]">
+              <ul className="mt-5 space-y-2.5 border-t border-white/12 pt-5 text-sm text-[#F4F5F7] sm:mt-6 sm:space-y-3 sm:pt-6">
                 <li className="flex items-start gap-3">
                   <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#F2B432]" aria-hidden="true" />
                   <span>Unlimited Sparx tasks with near 100% accuracy</span>
@@ -144,7 +144,7 @@ export function PricingSection() {
               </ul>
             </div>
 
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <div className="mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row">
               <motion.a
                 whileHover={{ y: -1 }}
                 whileTap={{ scale: 0.98 }}
@@ -181,21 +181,21 @@ export function PricingSection() {
 
         {/* Clean 3-step activation strip */}
         <motion.div
-          initial={{ opacity: 0, y: 14 }}
+          initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.35, delay: 0.24, ease: [0.16, 1, 0.3, 1] }}
-          className="mt-8 grid grid-cols-1 gap-4 rounded-2xl border border-white/14 bg-[#0D130F]/72 p-6 backdrop-blur-md md:grid-cols-3 md:gap-8"
+          transition={{ duration: 0.3, delay: 0.18, ease: [0.16, 1, 0.3, 1] }}
+          className="mt-5 grid grid-cols-1 gap-4 rounded-2xl border border-white/14 bg-[#0D130F]/72 p-5 backdrop-blur-md sm:mt-6 sm:p-6 md:grid-cols-3 md:gap-8"
         >
           <div>
             <p className="font-mono text-xs tabular-nums text-[#F2B432]">01. Join Discord</p>
-            <p className="mt-1.5 text-sm font-semibold text-[#FFFFFF]">Enter the Zenon server</p>
+            <p className="mt-1 text-sm font-semibold text-[#FFFFFF]">Enter the Zenon server</p>
             <p className="mt-1 text-xs leading-relaxed text-[#CBD4CD]">
               Use discord.gg/pmruy8kXeu to start now.
             </p>
           </div>
           <div>
             <p className="font-mono text-xs tabular-nums text-[#F2B432]">02. Start Free Trial</p>
-            <p className="mt-1.5 text-sm font-semibold text-[#FFFFFF]">
+            <p className="mt-1 text-sm font-semibold text-[#FFFFFF]">
               Use Zenon free for 24 hours
             </p>
             <p className="mt-1 text-xs leading-relaxed text-[#CBD4CD]">
@@ -204,7 +204,7 @@ export function PricingSection() {
           </div>
           <div>
             <p className="font-mono text-xs tabular-nums text-[#F2B432]">03. £6 One-Time Unlock</p>
-            <p className="mt-1.5 text-sm font-semibold text-[#FFFFFF]">Purchase when trial ends</p>
+            <p className="mt-1 text-sm font-semibold text-[#FFFFFF]">Purchase when trial ends</p>
             <p className="mt-1 text-xs leading-relaxed text-[#CBD4CD]">
               Once the 1-day trial ends, pay £6 once to unlock Zenon permanently.
             </p>
