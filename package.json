@@ -1,11 +1,12 @@
 {
-  "name": "react-example",
-  "private": true,
-  "version": "0.0.0",
-  "type": "module",
-  "scripts": {
-    "dev": "vite --port=3000 --host=0.0.0.0",
-"build": "vite build && find dist -name '_redirects' -delete"
+   "scripts": {
+    "dev": "vite",
+    "build": "vite build && find dist -name '_redirects' -delete",
+    "typecheck": "tsc --noEmit",
+    "preview": "vite preview",
+    "clean": "rm -rf dist server.js",
+    "lint": "eslint ."
+  },
 
     "typecheck": "tsc --noEmit",
     "preview": "vite preview",
