@@ -1,11 +1,14 @@
 {
   "name": "zenon-lol",
   "compatibility_date": "2026-12-08",
+  "main": "./worker/index.ts",
   "build": {
     "command": "npm run build"
   },
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "single-page-application"
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/*"]
   }
 }
