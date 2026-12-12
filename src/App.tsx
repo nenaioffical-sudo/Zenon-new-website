@@ -7,11 +7,13 @@ import pricingLakeBackdrop from './assets/images/zenon_lake_backdrop_17970748081
 import supportWaterfallBackdrop from './assets/images/zenon_waterfall_backdrop_1797074808677.webp';
 import faqNightPeaksBackdrop from './assets/images/zenon_night_peaks_backdrop_1797074808108.webp';
 import { CapabilitiesSection } from './components/CapabilitiesSection';
+import { AdminDashboard } from './components/AdminDashboard';
 import { Footer } from './components/Footer';
 import { DISCORD_INVITE_URL, Navbar, PageId } from './components/Navbar';
 import { PricingSection } from './components/PricingSection';
 import { FaqPage, SupportPage } from './components/SupportFaqSection';
 import { ReviewsSection } from './components/ReviewsSection';
+import { AuthProvider } from './lib/auth';
 
 const PAGE_BACKGROUNDS: Record<PageId, string> = {
   home: homeMountainBackdrop,
@@ -20,9 +22,10 @@ const PAGE_BACKGROUNDS: Record<PageId, string> = {
   support: supportWaterfallBackdrop,
   faq: faqNightPeaksBackdrop,
   reviews: supportWaterfallBackdrop,
+  admin: faqNightPeaksBackdrop,
 };
 
-const VALID_PAGES: PageId[] = ['home', 'features', 'pricing', 'support', 'faq', 'reviews'];
+const VALID_PAGES: PageId[] = ['home', 'features', 'pricing', 'support', 'faq', 'reviews', 'admin'];
 
 const PAGE_META: Record<PageId, { title: string; description: string }> = {
   home: {
@@ -54,6 +57,10 @@ const PAGE_META: Record<PageId, { title: string; description: string }> = {
     title: 'Reviews — Rate Zenon | Zenon Sparx Autocompleter',
     description:
       'Read verified user reviews of Zenon and leave your own star rating and feedback. All reviews are spam-filtered and moderated.',
+  },
+  admin: {
+    title: 'Moderation Dashboard — Zenon',
+    description: 'Admin-only review moderation for Zenon.',
   },
 };
 
@@ -110,7 +117,8 @@ export function App() {
   };
 
   return (
-    <div id="top" className="relative flex min-h-screen flex-col text-[#F4F5F7]">
+    <AuthProvider>
+      <div id="top" className="relative flex min-h-screen flex-col text-[#F4F5F7]">
       {/* Fixed full-bleed nature backdrop with smooth crossfade and subtle zoom */}
       <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#10151C]">
         <AnimatePresence mode="sync">
@@ -343,13 +351,26 @@ export function App() {
               <ReviewsSection />
             </motion.div>
           )}
+
+          {activePage === 'admin' && (
+            <motion.div
+              key="admin"
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <AdminDashboard />
+            </motion.div>
+          )}
         </AnimatePresence>
       </main>
 
       <div className="relative z-10">
         <Footer onNavigate={handleNavigate} />
       </div>
-    </div>
+      </div>
+    </AuthProvider>
   );
 }
 

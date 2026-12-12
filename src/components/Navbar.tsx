@@ -1,10 +1,14 @@
 import { ArrowUpRight, Menu, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { useState } from 'react';
+import { LogOut, ShieldCheck, UserRound } from 'lucide-react';
+import { useEffect, useState } from 'react';
+
+import { useAuth } from '../lib/auth';
+import { AuthModal } from './AuthModal';
 
 export const DISCORD_INVITE_URL = 'https://discord.gg/JKBpKrTXcM';
 
-export type PageId = 'home' | 'features' | 'pricing' | 'support' | 'faq' | 'reviews';
+export type PageId = 'home' | 'features' | 'pricing' | 'support' | 'faq' | 'reviews' | 'admin';
 
 interface NavbarProps {
   activePage: PageId;
@@ -20,8 +24,53 @@ const NAV_ITEMS: { id: PageId; label: string }[] = [
   { id: 'reviews', label: 'Reviews' },
 ];
 
+function AccountButtons({
+  onOpenAuth,
+  onNavigate,
+}: {
+  onOpenAuth: () => void;
+  onNavigate: (page: PageId) => void;
+}) {
+  const { user, isAdmin, signOut } = useAuth();
+  if (user) {
+    return (
+      <div className="flex items-center gap-2">
+        {isAdmin && (
+          <button
+            type="button"
+            onClick={() => onNavigate('admin')}
+            className="hidden items-center gap-1.5 rounded-lg border border-[#F2B432]/50 px-3 py-2 text-xs font-semibold text-[#F2B432] hover:bg-[#F2B432]/10 transition-colors sm:inline-flex whitespace-nowrap"
+          >
+            <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Moderation</span>
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={signOut}
+          aria-label={`Sign out of ${user.email ?? 'account'}`}
+          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/20 text-[#F4F5F7] hover:bg-white/10 transition-colors"
+        >
+          <LogOut className="h-4 w-4" aria-hidden="true" />
+        </button>
+      </div>
+    );
+  }
+  return (
+    <button
+      type="button"
+      onClick={onOpenAuth}
+      className="inline-flex items-center gap-1.5 rounded-lg border border-white/25 px-3 py-2 text-xs font-medium text-[#FFFFFF] hover:bg-white/10 transition-colors whitespace-nowrap"
+    >
+      <UserRound className="h-3.5 w-3.5" aria-hidden="true" />
+      <span>Sign in</span>
+    </button>
+  );
+}
+
 export function Navbar({ activePage, onNavigate }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [authOpen, setAuthOpen] = useState(false);
 
   const handleSelect = (page: PageId) => {
     onNavigate(page);
@@ -74,6 +123,7 @@ export function Navbar({ activePage, onNavigate }: NavbarProps) {
         </nav>
 
         <div className="flex items-center gap-3 shrink-0">
+          <AccountButtons onOpenAuth={() => setAuthOpen(true)} onNavigate={onNavigate} />
           <motion.a
             whileHover={{ y: -1 }}
             whileTap={{ scale: 0.96 }}
@@ -128,6 +178,11 @@ export function Navbar({ activePage, onNavigate }: NavbarProps) {
               })}
             </div>
           </motion.nav>
+        )}
+      </AnimatePresence>
+      <AnimatePresence initial={false}>
+        {authOpen && (
+          <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} />
         )}
       </AnimatePresence>
     </header>

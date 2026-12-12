@@ -1,11 +1,23 @@
 import { motion } from 'motion/react';
-import { CheckCircle2, Loader2, ShieldCheck, Send, Star } from 'lucide-react';
+import {
+  CheckCircle2,
+  ImagePlus,
+  Loader2,
+  Send,
+  ShieldCheck,
+  Star,
+  X,
+} from 'lucide-react';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { detectSpam, getAuthorHash, supabase, type Review } from '../lib/supabase';
+import { useAuth } from '../lib/auth';
+import { AuthModal } from './AuthModal';
 
-type FormStatus = 'idle' | 'submitting' | 'success' | 'error' | 'rated';
+type FormStatus = 'idle' | 'submitting' | 'error' | 'rated';
 
 const STAR_INPUTS = [1, 2, 3, 4, 5] as const;
+const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
+const ALLOWED_PHOTO_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
 
 const RATING_LABELS: Record<number, string> = {
   1: 'Poor',
@@ -57,7 +69,59 @@ function formatDate(iso: string): string {
   });
 }
 
+function AverageRatingWidget({ reviews }: { reviews: Review[] }) {
+  const average = useMemo(() => {
+    if (reviews.length === 0) return null;
+    return Math.round((reviews.reduce((s, r) => s + r.rating, 0) / reviews.length) * 10) / 10;
+  }, [reviews]);
+
+  const counts = useMemo(() => {
+    const c: Record<number, number> = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+    reviews.forEach((r) => {
+      c[r.rating] = (c[r.rating] ?? 0) + 1;
+    });
+    return c;
+  }, [reviews]);
+
+  return (
+    <div className="flex flex-col items-center gap-4 rounded-2xl border border-white/15 bg-[#0D130F]/72 p-6 backdrop-blur-md sm:flex-row sm:gap-8 sm:p-7">
+      <div className="flex flex-col items-center sm:items-start">
+        <p className="font-mono text-5xl font-bold tabular-nums text-[#FFFFFF]">
+          {average !== null ? average.toFixed(1) : '—'}
+        </p>
+        <div className="mt-2">
+          <StarRow value={average !== null ? Math.round(average) : 0} size="h-6 w-6" />
+        </div>
+        <p className="mt-1.5 text-xs text-[#D5DDD7]">
+          {reviews.length} {reviews.length === 1 ? 'review' : 'reviews'}
+        </p>
+      </div>
+      <div className="w-full flex-1 space-y-1.5">
+        {[5, 4, 3, 2, 1].map((star) => {
+          const count = counts[star];
+          const pct = reviews.length ? Math.round((count / reviews.length) * 100) : 0;
+          return (
+            <div key={star} className="flex items-center gap-2.5 text-xs">
+              <span className="w-8 text-right tabular-nums text-[#D5DDD7]">{star} ★</span>
+              <div className="h-2 flex-1 overflow-hidden rounded-full bg-white/10">
+                <motion.div
+                  initial={{ width: 0 }}
+                  animate={{ width: `${pct}%` }}
+                  transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+                  className="h-full rounded-full bg-[#F2B432]"
+                />
+              </div>
+              <span className="w-8 tabular-nums text-[#8E9B92]">{count}</span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 export function ReviewsSection() {
+  const { user, isAdmin } = useAuth();
   const [reviews, setReviews] = useState<Review[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
@@ -65,19 +129,22 @@ export function ReviewsSection() {
   const [rating, setRating] = useState(0);
   const [name, setName] = useState('');
   const [feedback, setFeedback] = useState('');
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const [status, setStatus] = useState<FormStatus>('idle');
   const [errorMessage, setErrorMessage] = useState('');
+  const [authOpen, setAuthOpen] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
     const load = async () => {
-      const { data, error } = await supabase
+      const { data, error: err } = await supabase
         .from('reviews')
-        .select('id, name, rating, feedback, created_at')
+        .select('id, name, rating, feedback, photo_path, created_at')
         .order('created_at', { ascending: false })
         .limit(50);
       if (cancelled) return;
-      if (error) {
+      if (err) {
         setLoadError(true);
       } else {
         setReviews(data ?? []);
@@ -90,11 +157,39 @@ export function ReviewsSection() {
     };
   }, []);
 
-  const averageRating = useMemo(() => {
-    if (reviews.length === 0) return null;
-    const total = reviews.reduce((sum, r) => sum + r.rating, 0);
-    return Math.round((total / reviews.length) * 10) / 10;
-  }, [reviews]);
+  // Pre-fill the name from the signed-in user's email prefix, once known.
+  useEffect(() => {
+    if (user?.email && !name) setName(user.email.split('@')[0]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.email]);
+
+  const onPhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0] ?? null;
+    setErrorMessage('');
+    if (!file) {
+      setPhotoFile(null);
+      setPhotoPreview(null);
+      return;
+    }
+    if (!ALLOWED_PHOTO_TYPES.includes(file.type)) {
+      setErrorMessage('Photos must be PNG, JPG, or WebP images.');
+      e.target.value = '';
+      return;
+    }
+    if (file.size > MAX_PHOTO_BYTES) {
+      setErrorMessage('Photos must be smaller than 5 MB.');
+      e.target.value = '';
+      return;
+    }
+    setPhotoFile(file);
+    setPhotoPreview(URL.createObjectURL(file));
+  };
+
+  const clearPhoto = () => {
+    if (photoPreview) URL.revokeObjectURL(photoPreview);
+    setPhotoFile(null);
+    setPhotoPreview(null);
+  };
 
   const submitReview = async (e: FormEvent) => {
     e.preventDefault();
@@ -123,21 +218,41 @@ export function ReviewsSection() {
       setErrorMessage(clientSpam);
       return;
     }
+    if (photoFile && !user) {
+      setStatus('error');
+      setErrorMessage('Sign in to attach a photo to your review.');
+      return;
+    }
 
     setStatus('submitting');
+
+    let photoPath: string | null = null;
+    if (photoFile && user) {
+      const ext = photoFile.type === 'image/png' ? 'png' : photoFile.type === 'image/webp' ? 'webp' : 'jpg';
+      photoPath = `${user.id}/${crypto.randomUUID()}.${ext}`;
+      const { error: uploadErr } = await supabase.storage
+        .from('review-photos')
+        .upload(photoPath, photoFile);
+      if (uploadErr) {
+        setStatus('error');
+        setErrorMessage('Could not upload your photo. Please try a smaller image.');
+        return;
+      }
+    }
+
     const { error } = await supabase
       .from('reviews')
       .insert({
         name: trimmedName,
         rating,
         feedback: trimmedFeedback,
-        // author_hash is filled by the browser fingerprint helper; the
-        // database uses it for rate limiting, never shown publicly.
         author_hash: await getAuthorHash(),
+        ...(photoPath ? { photo_path: photoPath } : {}),
       })
       .select('id');
 
     if (error) {
+      if (photoPath) await supabase.storage.from('review-photos').remove([photoPath]);
       setStatus('error');
       if (error.message?.includes('review_rate_limited') || error.code === '42501') {
         setErrorMessage(
@@ -153,6 +268,7 @@ export function ReviewsSection() {
     setRating(0);
     setName('');
     setFeedback('');
+    clearPhoto();
   };
 
   return (
@@ -175,20 +291,39 @@ export function ReviewsSection() {
           </p>
         </motion.div>
 
-        <div className="mt-9 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
-          {/* Review form */}
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
+          className="mt-8"
+        >
+          <AverageRatingWidget reviews={reviews} />
+        </motion.div>
+
+        <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.4, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
             className="lg:col-span-5"
           >
             <div className="rounded-2xl border border-white/15 bg-[#0D130F]/72 p-6 backdrop-blur-md sm:p-7">
-              <div className="flex items-center gap-2 text-[#F2B432]">
-                <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-                <span className="text-xs font-semibold uppercase tracking-wider">
-                  Spam-protected form
-                </span>
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2 text-[#F2B432]">
+                  <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                  <span className="text-xs font-semibold uppercase tracking-wider">
+                    Spam-protected form
+                  </span>
+                </div>
+                {!user && (
+                  <button
+                    type="button"
+                    onClick={() => setAuthOpen(true)}
+                    className="text-xs font-medium text-[#F2B432] hover:underline underline-offset-4"
+                  >
+                    Sign in to add photos
+                  </button>
+                )}
               </div>
 
               {status === 'rated' ? (
@@ -209,10 +344,7 @@ export function ReviewsSection() {
               ) : (
                 <form onSubmit={submitReview} className="mt-5 flex flex-col gap-5" noValidate>
                   <div>
-                    <label
-                      id="rating-label"
-                      className="block text-sm font-medium text-[#F4F5F7]"
-                    >
+                    <label id="rating-label" className="block text-sm font-medium text-[#F4F5F7]">
                       Your rating <span className="text-[#F2B432]">*</span>
                     </label>
                     <div className="mt-2 flex items-center gap-3">
@@ -224,10 +356,7 @@ export function ReviewsSection() {
                   </div>
 
                   <div>
-                    <label
-                      htmlFor="review-name"
-                      className="block text-sm font-medium text-[#F4F5F7]"
-                    >
+                    <label htmlFor="review-name" className="block text-sm font-medium text-[#F4F5F7]">
                       Your name <span className="text-[#F2B432]">*</span>
                     </label>
                     <input
@@ -242,10 +371,7 @@ export function ReviewsSection() {
                   </div>
 
                   <div>
-                    <label
-                      htmlFor="review-feedback"
-                      className="block text-sm font-medium text-[#F4F5F7]"
-                    >
+                    <label htmlFor="review-feedback" className="block text-sm font-medium text-[#F4F5F7]">
                       Your feedback <span className="text-[#F2B432]">*</span>
                     </label>
                     <textarea
@@ -260,6 +386,48 @@ export function ReviewsSection() {
                     <p className="mt-1.5 text-right text-xs text-[#8E9B92] tabular-nums">
                       {feedback.length}/1000
                     </p>
+                  </div>
+
+                  <div>
+                    <span className="block text-sm font-medium text-[#F4F5F7]">
+                      Photo{' '}
+                      <span className="text-[#8E9B92]">(optional, requires sign-in)</span>
+                    </span>
+                    {photoPreview ? (
+                      <div className="relative mt-2 w-fit">
+                        <img
+                          src={photoPreview}
+                          alt="Selected review photo preview"
+                          className="max-h-32 rounded-lg border border-white/20 object-cover"
+                        />
+                        <button
+                          type="button"
+                          onClick={clearPhoto}
+                          aria-label="Remove photo"
+                          className="absolute -right-2 -top-2 rounded-full bg-[#090D0A] p-1 text-[#FFB3B3] border border-red-400/50 hover:bg-red-500/20 transition-colors"
+                        >
+                          <X className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    ) : (
+                      <label
+                        htmlFor="review-photo"
+                        className={`mt-2 inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg border border-dashed border-white/30 px-4 py-2.5 text-xs font-medium text-[#D5DDD7] hover:border-[#F2B432]/60 hover:text-[#FFFFFF] transition-colors ${
+                          user ? '' : 'opacity-70'
+                        }`}
+                      >
+                        <ImagePlus className="h-4 w-4" aria-hidden="true" />
+                        {user ? 'Attach a photo (PNG, JPG, WebP, max 5 MB)' : 'Sign in to attach a photo'}
+                      </label>
+                    )}
+                    <input
+                      id="review-photo"
+                      type="file"
+                      accept={ALLOWED_PHOTO_TYPES.join(',')}
+                      onChange={onPhotoChange}
+                      disabled={!user}
+                      className="sr-only"
+                    />
                   </div>
 
                   {status === 'error' && errorMessage && (
@@ -293,7 +461,6 @@ export function ReviewsSection() {
             </div>
           </motion.div>
 
-          {/* Reviews list */}
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
@@ -315,56 +482,69 @@ export function ReviewsSection() {
                   No reviews yet — be the first to share your experience!
                 </p>
               ) : (
-                <>
-                  <div className="flex flex-wrap items-center justify-between gap-3 pb-5">
-                    <h2 className="text-lg font-semibold text-[#FFFFFF]">
-                      {reviews.length} {reviews.length === 1 ? 'review' : 'reviews'}
-                    </h2>
-                    {averageRating !== null && (
-                      <div className="flex items-center gap-2">
-                        <StarRow value={Math.round(averageRating)} />
-                        <span className="text-sm font-semibold text-[#FFFFFF] tabular-nums">
-                          {averageRating.toFixed(1)} / 5
+                <ul className="flex flex-col divide-y divide-white/10">
+                  {reviews.map((review, index) => (
+                    <motion.li
+                      key={review.id}
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{
+                        duration: 0.3,
+                        delay: Math.min(index * 0.04, 0.4),
+                        ease: [0.22, 1, 0.36, 1],
+                      }}
+                      className="py-4 first:pt-0 last:pb-0"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-sm font-semibold text-[#FFFFFF]">{review.name}</span>
+                        <span className="text-xs text-[#8E9B92]">
+                          {formatDate(review.created_at)}
                         </span>
                       </div>
-                    )}
-                  </div>
-                  <ul className="flex flex-col divide-y divide-white/10">
-                    {reviews.map((review, index) => (
-                      <motion.li
-                        key={review.id}
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{
-                          duration: 0.3,
-                          delay: Math.min(index * 0.04, 0.4),
-                          ease: [0.22, 1, 0.36, 1],
-                        }}
-                        className="py-4 first:pt-0 last:pb-0"
-                      >
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="text-sm font-semibold text-[#FFFFFF]">
-                            {review.name}
-                          </span>
-                          <span className="text-xs text-[#8E9B92]">
-                            {formatDate(review.created_at)}
-                          </span>
-                        </div>
-                        <div className="mt-1.5">
-                          <StarRow value={review.rating} size="h-4 w-4" />
-                        </div>
-                        <p className="mt-2 text-sm leading-relaxed text-[#D5DDD7]">
-                          {review.feedback}
-                        </p>
-                      </motion.li>
-                    ))}
-                  </ul>
-                </>
+                      <div className="mt-1.5">
+                        <StarRow value={review.rating} size="h-4 w-4" />
+                      </div>
+                      <p className="mt-2 text-sm leading-relaxed text-[#D5DDD7]">
+                        {review.feedback}
+                      </p>
+                      {review.photo_path && (
+                        <ReviewPhoto path={review.photo_path} authorName={review.name} />
+                      )}
+                    </motion.li>
+                  ))}
+                </ul>
               )}
             </div>
           </motion.div>
         </div>
       </div>
+
+      <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} />
     </section>
+  );
+}
+
+function ReviewPhoto({ path, authorName }: { path: string; authorName: string }) {
+  const [url, setUrl] = useState<string | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    supabase.storage
+      .from('review-photos')
+      .createSignedUrl(path, 3600)
+      .then(({ data }) => {
+        if (!cancelled) setUrl(data?.signedUrl ?? null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [path]);
+
+  if (!url) return null;
+  return (
+    <img
+      src={url}
+      alt={`Photo attached to review by ${authorName}`}
+      className="mt-3 max-h-44 rounded-lg border border-white/15 object-cover"
+    />
   );
 }

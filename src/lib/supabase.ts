@@ -14,7 +14,10 @@ export interface Review {
   name: string;
   rating: number;
   feedback: string;
+  photo_path: string | null;
   created_at: string;
+  is_approved?: boolean;
+  user_id?: string | null;
 }
 
 // One-way fingerprint of the visitor's browser, used only to rate-limit
